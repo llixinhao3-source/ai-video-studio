@@ -5,8 +5,8 @@ const screenCanvas = $("screen"),
 let product = null;
 function draw(shots, t) {
   const shot = frame(shots, t),
-    p = (t - shot.start) / 2;
-  ctx.fillStyle = ["#f8ecd4", "#cbe6d6", "#e3dcfa"][shots.indexOf(shot)];
+    p = (t - shot.start) / (shot.end - shot.start);
+  ctx.fillStyle = ["#f8ecd4", "#cbe6d6", "#e3dcfa"][shots.indexOf(shot) % 3];
   ctx.fillRect(0, 0, 540, 960);
   ctx.save();
   ctx.translate(270, 430);
@@ -31,19 +31,20 @@ function draw(shots, t) {
   ctx.fillStyle = "#103331";
   ctx.textAlign = "center";
   ctx.font = "21px monospace";
-  ctx.fillText("COLLECTION   /   0" + (shots.indexOf(shot) + 1), 270, 117);
+  ctx.fillText("SCENE   /   0" + (shots.indexOf(shot) + 1), 270, 117);
   ctx.font = "bold 55px sans-serif";
   ctx.fillText(shot.text, 270, 796, 470);
 }
 $("pic").onchange = async (e) => {
   if (e.target.files[0]) {
     product = await createImageBitmap(e.target.files[0]);
-    draw(plan($("copy").defaultValue), 0);
+    refresh();
   }
 };
 $("render").onclick = () => {
   try {
-    const shots = plan($("copy").value),
+    const shots = currentPlan(),
+      duration = shots.at(-1).end,
       stream = screenCanvas.captureStream(30),
       rec = new MediaRecorder(stream),
       parts = [];
@@ -58,20 +59,28 @@ $("render").onclick = () => {
         "spot." + (rec.mimeType.includes("mp4") ? "mp4" : "webm");
       $("save").hidden = $("preview").hidden = false;
       screenCanvas.hidden = true;
-      $("render").disabled = $("pic").disabled = $("copy").disabled = false;
+      $("scene").disabled =
+        $("render").disabled =
+        $("pic").disabled =
+        $("copy").disabled =
+          false;
       $("status").textContent = "录制完成";
     };
     rec.start();
-    $("render").disabled = $("pic").disabled = $("copy").disabled = true;
+    $("scene").disabled =
+      $("render").disabled =
+      $("pic").disabled =
+      $("copy").disabled =
+        true;
     const start = performance.now();
     function tick() {
       const t = (performance.now() - start) / 1000;
-      if (t >= 6) {
+      if (t >= duration) {
         rec.stop();
         return;
       }
       draw(shots, t);
-      $("status").textContent = t.toFixed(1) + " / 6 s";
+      $("status").textContent = t.toFixed(1) + " / " + duration + " s";
       requestAnimationFrame(tick);
     }
     tick();
@@ -79,4 +88,26 @@ $("render").onclick = () => {
     $("status").textContent = e.message;
   }
 };
-draw(plan($("copy").value), 0);
+
+function currentPlan() {
+  return plan($("copy").value, presets[$("scene").value].seconds);
+}
+function refresh() {
+  $("save").hidden = $("preview").hidden = true;
+  $("screen").hidden = false;
+  try {
+    const shots = currentPlan();
+    draw(shots, 0);
+    $("status").textContent =
+      shots.length + " 镜 · " + shots.at(-1).end + " 秒";
+  } catch (e) {
+    $("status").textContent = e.message;
+  }
+}
+presets.forEach((item, i) => $("scene").add(new Option(item.title, i)));
+$("scene").onchange = () => {
+  $("copy").value = presets[$("scene").value].lines.join("\n");
+  refresh();
+};
+$("copy").oninput = refresh;
+$("scene").onchange();
