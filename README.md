@@ -16,12 +16,30 @@
 
 Canvas 画布 → 分镜时间轴 → MediaRecorder。本地模板合成，静音，540 × 960。编码和时长取决于浏览器与设备，后台节流会影响录制。没有第三方视频抓取或扩散模型。
 
+## 可选配音 · 让口播完整播完
+
+网页仍录制静音画面。导出后用 [本地工具](narration.py) 加入自己录制或获授权的口播与环境声。需要 Python 3.9+、FFmpeg 和 ffprobe，编码器需支持 libx264 和 AAC。使用本地磁盘上允许创建硬链接的输出目录。
+
+```sh
+python3 narration.py spot.webm voice.wav lesson.mp4
+python3 narration.py spot.webm voice.wav tour.mp4 --background room.wav --profile exhibition
+```
+
+- 只接受单路、无音轨、最长 60 秒的短片。口播超时、全静音或自身峰值超过预留上限时停止导出，保留原件。短口播结束后不循环。环境声只取短片时长。
+- [场景配置](audio-policy.json) 单独定义培训和展览的环境声增益及混音峰值上限。两路都重采样为 48 kHz 单声道。若峰值之和可能超限，只降低环境声的全片增益。例如培训模式下两路峰值均为 0.8，口播保持原增益，环境声增益从 0.25 降至 0.10。
+- 重新编码为 H.264 和 AAC 后再解码检查。音视频轨时长相差超过 50 毫秒，或解码采样峰值达到满刻度，均不交付文件。成功时终端显示增益、峰值和时长差。
+
+**回归案例**　流式 WebM 可能不带总时长，初版曾误拒有效文件。现改用视频包时间戳估算，最后一帧缺少时长时参考相邻间隔。[测试](test_narration.py) 在临时目录生成两种 2 秒 WebM，以及 16 kHz 和 44.1 kHz 的确定性噪声信号。两种文件都实际导出并检查了 MP4，超长输入会被拦截。运行测试还需要 libvpx-vp9 编码器。
+
+测试只验证音轨完整性和采样峰值。真人口播的可懂度、感知响度、逐帧同步以及不同浏览器的录屏兼容性仍需实际试听和检查。
+
 ## 复现与测试
 
 ```sh
 git clone https://github.com/llixinhao3-source/ai-video-studio.git
 cd ai-video-studio
 node --test test.cjs
+python3 -m unittest -v test_narration
 ```
 
 Node.js 22+ · Tests exercise the domain logic. Open `index.html` locally for the interactive demo. Browser APIs require separate device checks.
