@@ -42,38 +42,69 @@ $("pic").onchange = async (e) => {
   }
 };
 $("render").onclick = () => {
+  let stream,
+    rec,
+    frameId,
+    aborted = false;
+  function unlock() {
+    cancelAnimationFrame(frameId);
+    document.removeEventListener("visibilitychange", checkVisibility);
+    stream?.getTracks().forEach((track) => track.stop());
+    for (const id of ["scene", "render", "pic", "copy"]) $(id).disabled = false;
+  }
+  function abort(message) {
+    if (aborted) return;
+    aborted = true;
+    if (rec?.state === "recording") rec.stop();
+    unlock();
+    $("status").textContent = message;
+  }
+  function checkVisibility() {
+    if (document.hidden)
+      abort("录制已中断，已保留文案和配图。请保持前台并重新生成。");
+  }
   try {
+    if (document.hidden) throw Error("请在前台开始录制");
     const shots = currentPlan(),
-      duration = shots.at(-1).end,
-      stream = screenCanvas.captureStream(30),
-      rec = new MediaRecorder(stream),
-      parts = [];
+      duration = shots.at(-1).end;
+    stream = screenCanvas.captureStream(30);
+    rec = new MediaRecorder(stream);
+    const parts = [];
     $("save").hidden = $("preview").hidden = true;
     screenCanvas.hidden = false;
-    rec.ondataavailable = (e) => parts.push(e.data);
+    rec.ondataavailable = (e) => {
+      if (e.data.size) parts.push(e.data);
+    };
+    rec.onerror = () => abort("浏览器录制失败，请重新生成");
     rec.onstop = () => {
-      stream.getTracks().forEach((track) => track.stop());
+      if (aborted) return;
+      unlock();
+      if (!parts.length) return abort("未捕获画面，请重新生成");
+      if ($("save").href.startsWith("blob:"))
+        URL.revokeObjectURL($("save").href);
       const url = URL.createObjectURL(new Blob(parts, { type: rec.mimeType }));
       $("preview").src = $("save").href = url;
       $("save").download =
         "spot." + (rec.mimeType.includes("mp4") ? "mp4" : "webm");
       $("save").hidden = $("preview").hidden = false;
       screenCanvas.hidden = true;
-      $("scene").disabled =
-        $("render").disabled =
-        $("pic").disabled =
-        $("copy").disabled =
-          false;
       $("status").textContent = "录制完成";
     };
     rec.start();
+    document.addEventListener("visibilitychange", checkVisibility);
     $("scene").disabled =
       $("render").disabled =
       $("pic").disabled =
       $("copy").disabled =
         true;
     const start = performance.now();
+    let last = start;
     function tick() {
+      if (aborted) return;
+      const now = performance.now();
+      if (now - last > 1000)
+        return abort("画面停顿超过一秒，请关闭占用资源的程序后重试");
+      last = now;
       const t = (performance.now() - start) / 1000;
       if (t >= duration) {
         rec.stop();
@@ -81,11 +112,11 @@ $("render").onclick = () => {
       }
       draw(shots, t);
       $("status").textContent = t.toFixed(1) + " / " + duration + " s";
-      requestAnimationFrame(tick);
+      frameId = requestAnimationFrame(tick);
     }
     tick();
   } catch (e) {
-    $("status").textContent = e.message;
+    abort(e.message);
   }
 };
 

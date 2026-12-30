@@ -12,7 +12,7 @@
 
 ## 从一张图开始
 
-直接点生成可使用自制圆环图形。也可上传自己的图片，每行文案对应一个镜头。保持标签页在前台，录完后可播放并保存。
+直接点生成可使用自制圆环图形。也可上传自己的图片，每行文案对应一个镜头。录制时保持前台。切到后台或画面停顿超过一秒时会取消录制，保留当前页面的文案与配图，返回后可重试。
 
 Canvas 画布 → 分镜时间轴 → MediaRecorder。本地模板合成，静音，540 × 960。编码和时长取决于浏览器与设备，后台节流会影响录制。没有第三方视频抓取或扩散模型。
 
@@ -44,7 +44,7 @@ python3 narration.py spot.webm voice.wav tour.mp4 --background room.wav --profil
 ```sh
 git clone https://github.com/llixinhao3-source/ai-video-studio.git
 cd ai-video-studio
-node --test test.cjs
+node --test test.cjs interruption.test.cjs
 python3 -m unittest -v test_narration
 ```
 
