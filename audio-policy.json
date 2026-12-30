@@ -1,4 +1,5 @@
 {
+  "speech": {"background_gain": 0.25, "peak_limit": 0.88, "margin_db": 15},
   "training": {"background_gain": 0.25, "peak_limit": 0.88},
   "exhibition": {"background_gain": 0.45, "peak_limit": 0.90}
 }

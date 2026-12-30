@@ -33,6 +33,12 @@ python3 narration.py spot.webm voice.wav tour.mp4 --background room.wav --profil
 
 测试只验证音轨完整性和采样峰值。真人口播的可懂度、感知响度、逐帧同步以及不同浏览器的录屏兼容性仍需实际试听和检查。
 
+### 口播优先模式
+
+环境声可能盖过较轻的语句。使用 `python3 narration.py spot.webm voice.wav lesson-voice.mp4 --background room.wav --profile speech` 可额外按短时音量限制背景声。原有模板默认参数保持不变。
+
+[中英文口播对照与浏览器验证](VALIDATION.md) · [跨浏览器脚本](browser-check.cjs) · [可懂度对照脚本](intelligibility.py)
+
 ## 复现与测试
 
 ```sh

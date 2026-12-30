@@ -117,6 +117,21 @@ def peak(samples):
     return max(map(abs, samples), default=0.0)
 
 
+def speech_cap(voice, bed, gain, margin):
+    """Conservative constant gain over active 100 ms windows, not a speech detector."""
+    if not 0 <= margin <= 40:
+        raise ValueError("口播余量须在 0 至 40 dB 之间")
+    factor = 10 ** (-margin / 20)
+    window = RATE // 10
+    for i in range(0, min(len(voice), len(bed)), window):
+        end = min(i + window, len(voice), len(bed))
+        v = sum(x * x for x in voice[i:end])
+        b = sum(x * x for x in bed[i:end])
+        if v >= (end - i) * 0.0001 and b > 0:
+            gain = min(gain, math.sqrt(v / b) * factor)
+    return gain
+
+
 def mix(voice, bed, n, policy):
     limit, gain = policy["peak_limit"], policy["background_gain"]
     if not 0 < limit < 1 or not 0 <= gain <= 1:
@@ -132,6 +147,9 @@ def mix(voice, bed, n, policy):
     bp = peak(bed)
     # For every sample |v + g*b| <= peak(v) + g*peak(b).
     safe = min(gain, (limit - vp) / bp) if bp else gain
+    peak_gain = safe
+    if "margin_db" in policy:
+        safe = speech_cap(voice, bed, safe, policy["margin_db"])
     audio = array("f", voice)
     audio.extend(array("f", [0]) * (n - len(audio)))
     for i, x in enumerate(bed):
@@ -139,6 +157,7 @@ def mix(voice, bed, n, policy):
     report = {
         "voice_seconds": len(voice) / RATE,
         "requested_gain": gain,
+        "peak_limited_gain": peak_gain,
         "applied_gain": safe,
         "voice_peak": vp,
         "background_peak": bp,

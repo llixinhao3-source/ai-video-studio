@@ -10,6 +10,21 @@ from narration import POLICY, mix, render
 
 
 class Audio(unittest.TestCase):
+    def test_quiet_phrase_limits_background(self):
+        voice = [0.5] * 4800 + [0.025] * 4800
+        bed = [0.2] * 9600
+        out, r = mix(voice, bed, len(bed), POLICY["speech"])
+        self.assertEqual(r["peak_limited_gain"], 0.25)
+        self.assertAlmostEqual(r["applied_gain"], 0.025 / 0.2 * 10 ** (-15 / 20))
+        self.assertAlmostEqual(out[-1] - 0.025, 0.025 * 10 ** (-15 / 20))
+
+    def test_pause_is_not_a_quiet_phrase(self):
+        voice = [0] * 4800 + [0.4] * 4800
+        _, r = mix(voice, [0.1] * 9600, 9600, POLICY["speech"])
+        self.assertEqual(r["applied_gain"], 0.25)
+        out, _ = mix(voice, [], 9600, POLICY["speech"])
+        self.assertAlmostEqual(out[-1], 0.4)
+
     def test_keep_voice(self):
         out, r = mix([0.8, -0.8], [0.8, -0.8], 2, POLICY["training"])
         self.assertAlmostEqual(r["applied_gain"], 0.1)
