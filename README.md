@@ -33,7 +33,7 @@ python3 narration.py spot.webm voice.wav tour.mp4 --background room.wav --profil
 
 **回归案例**　流式 WebM 可能不带总时长，初版曾误拒有效文件。现改用视频包时间戳估算，最后一帧缺少时长时参考相邻间隔。[测试](test_narration.py) 在临时目录生成两种 2 秒 WebM，以及 16 kHz 和 44.1 kHz 的确定性噪声信号。两种文件都实际导出并检查了 MP4，超长输入会被拦截。运行测试还需要 libvpx-vp9 编码器。
 
-[验证记录](VALIDATION.md)涵盖音轨、参考信号指标和浏览器录制。真人讲师录音的听众评测、感知响度、逐帧同步和手机真机兼容性仍需验证。
+[验证记录](VALIDATION.md)涵盖音轨、参考信号指标和浏览器录制。[两台手机实测](VALIDATION.md#手机真机录制)中，Android 夸克保存 WebM，iPhone Safari 保存 MP4。两台均能从文件管理播放到结尾，录制中切后台后可保留文案并重新生成。Android 独立 Chrome、真人讲师录音的听众评测、感知响度与逐帧同步仍待验证。
 
 ### 口播优先模式
 
