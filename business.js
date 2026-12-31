@@ -11,3 +11,6 @@ const presets = [
   },
   { title: "展览预告", seconds: 4, lines: ["城市记忆展", "周六来二楼东厅"] },
 ];
+
+// Minimum readable scene length for the optional narration layout.
+const minimumShotMs = 800;

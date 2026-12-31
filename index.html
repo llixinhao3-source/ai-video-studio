@@ -77,6 +77,9 @@
       font-weight: 650;
       cursor: pointer;
     }
+    summary { cursor: pointer; color: #dacfff; }
+    details { margin-bottom: 18px; }
+    #timeline { display: block; overflow-wrap: anywhere; }
     button:disabled {
       opacity: 0.4;
       cursor: default;
@@ -148,7 +151,16 @@
 晨光系列
 一抹青绿
 探索新款</textarea></label
-        ><button id="render">03 确认并生成</button><output id="status"></output
+        >
+        <details>
+          <summary>按口播调整切镜（可选）</summary>
+          <label>每镜一行，起止时间用毫秒表示
+            <textarea rows="3" id="cues" placeholder="100-2500&#10;2700-3700&#10;3900-5600"></textarea>
+          </label>
+          <small>只调整画面，配音另行合成。清空时码恢复等长分镜。</small>
+          <small id="timeline" aria-live="polite"></small>
+        </details>
+        <button id="render">03 确认并生成</button><output id="status"></output
         ><a id="save" hidden>保存短片</a>
       </section>
       <section>

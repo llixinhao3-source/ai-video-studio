@@ -50,7 +50,7 @@ $("render").onclick = () => {
     cancelAnimationFrame(frameId);
     document.removeEventListener("visibilitychange", checkVisibility);
     stream?.getTracks().forEach((track) => track.stop());
-    for (const id of ["scene", "render", "pic", "copy"]) $(id).disabled = false;
+    for (const id of ["scene", "render", "pic", "copy", "cues"]) $(id).disabled = false;
   }
   function abort(message) {
     if (aborted) return;
@@ -95,6 +95,7 @@ $("render").onclick = () => {
     $("scene").disabled =
       $("render").disabled =
       $("pic").disabled =
+      $("cues").disabled =
       $("copy").disabled =
         true;
     const start = performance.now();
@@ -121,24 +122,32 @@ $("render").onclick = () => {
 };
 
 function currentPlan() {
-  return plan($("copy").value, presets[$("scene").value].seconds);
+  const shots = plan($("copy").value, presets[$("scene").value].seconds);
+  return align(shots, $("cues").value, minimumShotMs);
 }
 function refresh() {
   $("save").hidden = $("preview").hidden = true;
   $("screen").hidden = false;
+  $("timeline").textContent = "";
+  $("render").disabled = true;
   try {
     const shots = currentPlan();
     draw(shots, 0);
+    $("render").disabled = false;
+    $("timeline").textContent = shots.map(
+      (s, i) => `第 ${i + 1} 镜 ${s.start}–${s.end} 秒`,
+    ).join(" · ");
     $("status").textContent =
       shots.length + " 镜 · " + shots.at(-1).end + " 秒";
   } catch (e) {
-    $("status").textContent = e.message;
+    $("timeline").textContent = $("status").textContent = e.message;
   }
 }
 presets.forEach((item, i) => $("scene").add(new Option(item.title, i)));
 $("scene").onchange = () => {
+  $("cues").value = "";
   $("copy").value = presets[$("scene").value].lines.join("\n");
   refresh();
 };
-$("copy").oninput = refresh;
+$("cues").oninput = $("copy").oninput = refresh;
 $("scene").onchange();
