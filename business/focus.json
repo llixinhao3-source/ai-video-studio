@@ -1,0 +1,8 @@
+{
+  "analysis_width": 180,
+  "analysis_height": 320,
+  "crop_fraction": [0.10, 0.15, 0.90, 0.75],
+  "min_median_detail": 4.0,
+  "relative_floor": 0.36,
+  "min_run_frames": 3
+}
