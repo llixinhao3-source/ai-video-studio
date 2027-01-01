@@ -134,6 +134,7 @@
       color: inherit;
     }
     #clearRef{background:transparent;border:1px solid #8b7ab0;color:#d8ceff;padding:8px}
+    #draftStatus,#assetStatus{white-space:pre-line;overflow-wrap:anywhere;display:block;line-height:1.7}
     #timeline,#analysis{display:block;overflow-wrap:anywhere;margin:8px 0}
     #rhythm summary{cursor:pointer;color:#ded4ff}
     #rhythm{margin-bottom:14px}
@@ -173,6 +174,12 @@
             <label>脚本预览 · 每镜一行，空行请补写
               <textarea id="draftText" rows="4"></textarea>
             </label>
+            <div id="assetBox" hidden>
+              <label>核对分镜配图（可选）
+                <input id="assets" type="file" multiple accept="image/png,image/jpeg">
+              </label>
+              <small id="assetStatus" role="status" style="display:block;overflow-wrap:anywhere"></small>
+            </div>
             <button type="button" id="applyDraft">替换文案和节奏</button>
           </div>
         </details>

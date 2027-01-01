@@ -1,0 +1,35 @@
+{
+  "version": 4,
+  "shots": [
+    {
+      "end": 2000,
+      "label": "coffee",
+      "text": "",
+      "margin": 1.0,
+      "similarity": 0.3093,
+      "votes": 3,
+      "speech": "这是一只小猫",
+      "status": "review"
+    },
+    {
+      "end": 4000,
+      "label": "cat",
+      "text": "",
+      "margin": 1.0,
+      "similarity": 0.316,
+      "votes": 3,
+      "speech": "这是火箭这是",
+      "status": "review"
+    },
+    {
+      "end": 6000,
+      "label": "rocket",
+      "text": "",
+      "margin": 1.0,
+      "similarity": 0.2904,
+      "votes": 3,
+      "speech": "一杯咖啡",
+      "status": "review"
+    }
+  ]
+}

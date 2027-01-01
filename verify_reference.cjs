@@ -41,6 +41,21 @@ async function check() {
     await page.goto(pathToFileURL(path.resolve("index.html")).href);
     await page.click("#rhythm summary");
     const old = await page.inputValue("#copy");
+    await page.setInputFiles("#draft", "director-conflict.json");
+    await page.waitForSelector("#draftBox");
+    await page.click("#applyDraft");
+    assert.equal(await page.inputValue("#copy"), old);
+    await page.setInputFiles("#draft", "director-example.json");
+    await page.waitForSelector("#assets");
+    await page.setInputFiles("#assets", {
+      name: "wrong.png",
+      mimeType: "image/png",
+      buffer: Buffer.from("not matched"),
+    });
+    await page.waitForFunction(() =>
+      document.querySelector("#assetStatus").textContent.includes("没有匹配"),
+    );
+    assert.equal(await page.inputValue("#copy"), old);
     await page.setInputFiles("#draft", "storyboard-example.json");
     await page.waitForSelector("#draftText");
     assert.equal(await page.inputValue("#copy"), old);

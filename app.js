@@ -2,7 +2,8 @@ const $ = (id) => document.getElementById(id);
 
 const screenCanvas = $("screen"),
   ctx = screenCanvas.getContext("2d");
-let product = null,
+let shotImages = [],
+  defaultImage = null,
   analyzing = false;
 function draw(shots, t) {
   const shot = frame(shots, t),
@@ -12,6 +13,7 @@ function draw(shots, t) {
   ctx.save();
   ctx.translate(270, 430);
   ctx.scale(0.92 + 0.1 * p, 0.92 + 0.1 * p);
+  const product = shotImages[shots.indexOf(shot)] || defaultImage;
   if (product) {
     const k = 440 / Math.max(product.width, product.height);
     ctx.drawImage(
@@ -38,7 +40,8 @@ function draw(shots, t) {
 }
 $("pic").onchange = async (e) => {
   if (e.target.files[0]) {
-    product = await createImageBitmap(e.target.files[0]);
+    defaultImage = await createImageBitmap(e.target.files[0]);
+    shotImages = [];
     refresh();
   }
 };
@@ -63,6 +66,7 @@ $("render").onclick = () => {
       "draft",
       "applyDraft",
       "draftText",
+      "assets",
     ])
       $(id).disabled = false;
   }
@@ -109,6 +113,7 @@ $("render").onclick = () => {
     $("reference").disabled =
       $("ends").disabled =
       $("draft").disabled =
+      $("assets").disabled =
       $("draftText").disabled =
       $("applyDraft").disabled =
       $("clearRef").disabled =
@@ -174,8 +179,19 @@ $("scene").onchange = () => {
   $("copy").value = presets[$("scene").value].lines.join("\n");
   refresh();
 };
-$("cues").oninput = $("copy").oninput = refresh;
+$("cues").oninput = refresh;
+$("copy").oninput = () => {
+  if (
+    shotImages.length &&
+    $("copy").value.trim().split(/\r?\n/).length !== shotImages.length
+  ) {
+    shotImages = [];
+    $("analysis").textContent = "镜头数已改变，恢复通用配图。";
+  }
+  refresh();
+};
 function resetReference() {
+  shotImages = [];
   clearDraft();
   $("ends").value = $("reference").value = $("analysis").textContent = "";
 }
@@ -201,6 +217,7 @@ $("reference").onchange = async () => {
     "draft",
     "applyDraft",
     "draftText",
+    "assets",
     "ends",
     "render",
   ];
@@ -209,6 +226,7 @@ $("reference").onchange = async () => {
     const cuts = await analyzeReference(file, (p) => {
       $("analysis").textContent = "本地分析 " + p + "%";
     });
+    shotImages = [];
     clearDraft();
     $("ends").value = cuts.join(" ");
     $("analysis").textContent =
@@ -225,7 +243,18 @@ $("reference").onchange = async () => {
 
 let draftEnds = "",
   draftVersion = 0;
+let expected = [],
+  pending = [],
+  assetVersion = 0,
+  loadingAssets = false;
 function clearDraft() {
+  expected = [];
+  pending = [];
+  assetVersion++;
+  loadingAssets = false;
+  $("assetBox").hidden = true;
+  $("assets").value = "";
+  $("applyDraft").textContent = "替换文案和节奏";
   draftVersion++;
   $("draftBox").hidden = true;
   draftEnds =
@@ -245,7 +274,7 @@ $("draft").onchange = async () => {
     if (version !== draftVersion) return;
     const shots = data.shots;
     if (
-      data.version !== 3 ||
+      ![3, 4].includes(data.version) ||
       !Array.isArray(shots) ||
       !shots.length ||
       shots.length > 8 ||
@@ -260,6 +289,18 @@ $("draft").onchange = async () => {
       throw Error();
     const ends = shots.map((s) => s.end).join(" ");
     referencePlan(shots, ends);
+    expected = shots.map((s) => (data.version === 4 && s.asset) || null);
+    if (expected.some(Boolean)) {
+      if (
+        expected.some(
+          (k) => k && (typeof k !== "string" || !/^[a-f0-9]{64}$/.test(k)),
+        )
+      )
+        throw Error();
+      $("assetBox").hidden = false;
+      $("assetStatus").textContent =
+        "选择分析时使用的原图，按内容匹配。跳过则沿用通用配图。";
+    }
     draftEnds = ends;
     $("draftText").value = shots.map((s) => s.text).join("\n");
     $("draftBox").hidden = false;
@@ -267,18 +308,80 @@ $("draft").onchange = async () => {
       "各镜结束时间（秒） " +
       shots.map((s) => s.end / 1000).join(" · ") +
       "。请核对文案，原口播时码将保留。";
+    if (data.version === 4)
+      $("draftStatus").textContent +=
+        "\n" +
+        shots
+          .map(
+            (s, i) =>
+              "第" +
+              (i + 1) +
+              "镜 · " +
+              ({ draft: "生成草稿", transcript: "沿用口播", review: "请补写" }[
+                s.status
+              ] || "请核对") +
+              " · " +
+              String(s.speech || "未识别口播").slice(0, 60),
+          )
+          .join("\n");
   } catch {
     if (version === draftVersion)
       $("draftStatus").textContent =
-        "脚本格式或时码无效，请选择 V3 JSON。原稿已保留。";
+        "脚本格式或时码无效，请选择 V3 或 V4 JSON。原稿已保留。";
+  }
+};
+$("assets").onchange = async () => {
+  const token = ++assetVersion;
+  pending = [];
+  loadingAssets = true;
+  $("assetStatus").textContent = "正在核对图片…";
+  $("applyDraft").textContent = "替换文案和节奏";
+  try {
+    const files = [...$("assets").files];
+    if (files.length > 16) throw Error();
+    const known = new Map();
+    for (const file of files) {
+      if (
+        file.size > 20 * 1024 * 1024 ||
+        !["image/jpeg", "image/png"].includes(file.type)
+      )
+        throw Error();
+      const hash = Array.from(
+        new Uint8Array(
+          await crypto.subtle.digest("SHA-256", await file.arrayBuffer()),
+        ),
+        (x) => x.toString(16).padStart(2, "0"),
+      ).join("");
+      if (expected.includes(hash))
+        known.set(hash, { file, image: await createImageBitmap(file) });
+    }
+    if (token !== assetVersion) return;
+    pending = expected.map((k) => known.get(k)?.image);
+    $("assetStatus").textContent = expected
+      .map(
+        (k, i) =>
+          "第" + (i + 1) + "镜 · " + (known.get(k)?.file.name || "通用配图"),
+      )
+      .join("\n");
+    if (pending.some(Boolean))
+      $("applyDraft").textContent = "应用文案、节奏和匹配配图";
+    else $("assetStatus").textContent = "没有匹配的原图，继续将沿用通用配图。";
+  } catch {
+    if (token === assetVersion)
+      $("assetStatus").textContent =
+        "无法核对，请选择最多16张、每张20 MB以内的 PNG 或 JPEG。";
+  } finally {
+    if (token === assetVersion) loadingAssets = false;
   }
 };
 $("applyDraft").onclick = () => {
+  if (loadingAssets) return;
   if (!draftEnds || analyzing || $("copy").disabled) return;
   try {
     const text = $("draftText").value;
     const shots = referencePlan(plan(text), draftEnds);
     align(shots, $("cues").value, minimumShotMs);
+    shotImages = pending;
     $("copy").value = text.trim();
     $("ends").value = draftEnds;
     clearDraft();
