@@ -130,9 +130,13 @@
       margin: 6px 0 16px;
       border: 1px solid #aac0bd;
       border-radius: 8px;
-      background: white;
+      background: #111720;
       color: inherit;
     }
+    #clearRef{background:transparent;border:1px solid #8b7ab0;color:#d8ceff;padding:8px}
+    #timeline,#analysis{display:block;overflow-wrap:anywhere;margin:8px 0}
+    #rhythm summary{cursor:pointer;color:#ded4ff}
+    #rhythm{margin-bottom:14px}
   </style>
   <main>
     <header><span>05 / 06</span>VIDEO STUDIO</header>
@@ -152,14 +156,24 @@
 一抹青绿
 探索新款</textarea></label
         >
+        <details id="rhythm">
+          <summary>参考视频节奏（可选）</summary>
+          <small>选取有权使用的本地短片，最长 30 秒。只提取切镜时间，不复制画面和音频。</small>
+          <input type="file" id="reference" accept="video/mp4,video/webm" aria-label="选择参考视频">
+          <label>每镜结束时间（毫秒，空格分隔）
+            <input id="ends" inputmode="text" placeholder="例如 1500 4000 6000">
+          </label>
+          <small id="analysis" role="status"></small>
+          <button type="button" id="clearRef">恢复模板节奏</button>
+        </details>
         <details>
           <summary>按口播调整切镜（可选）</summary>
           <label>每镜一行，起止时间用毫秒表示
             <textarea rows="3" id="cues" placeholder="100-2500&#10;2700-3700&#10;3900-5600"></textarea>
           </label>
-          <small>只调整画面，配音另行合成。清空时码恢复等长分镜。</small>
-          <small id="timeline" aria-live="polite"></small>
+          <small>只调整画面，配音另行合成。清空时码恢复参考节奏或模板节奏。</small>
         </details>
+        <small id="timeline" aria-live="polite"></small>
         <button id="render">03 确认并生成</button><output id="status"></output
         ><a id="save" hidden>保存短片</a>
       </section>
@@ -172,5 +186,6 @@
   </main>
   <script src="business.js"></script>
   <script src="core.js"></script>
+  <script src="reference.js"></script>
   <script src="app.js"></script>
 </html>

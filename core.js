@@ -35,7 +35,8 @@ function align(shots, input, minimum) {
     return { start, end };
   });
   // Reserve space for every remaining shot before placing the first cut.
-  const cuts = [0], latest = [];
+  const cuts = [0],
+    latest = [];
   latest[shots.length] = total;
   for (let i = shots.length - 1; i > 0; --i) {
     if (cues[i - 1].end > cues[i].start)
@@ -49,12 +50,58 @@ function align(shots, input, minimum) {
     const target = shots[i].start * 1000;
     // If the original cut crosses speech, prefer the middle of the pause.
     const middle = Math.round((cues[i - 1].end + cues[i].start) / 2);
-    const preferred = target <= cues[i - 1].end || target >= cues[i].start
-      ? middle : target;
+    const preferred =
+      target <= cues[i - 1].end || target >= cues[i].start ? middle : target;
     cuts.push(Math.min(latest[i], Math.max(earliest, preferred)));
   }
   cuts.push(total);
   return shots.map(({ text }, i) => ({
-    text, start: cuts[i] / 1000, end: cuts[i + 1] / 1000,
+    text,
+    start: cuts[i] / 1000,
+    end: cuts[i + 1] / 1000,
   }));
+}
+
+// Mean absolute RGB change. Ignore alpha, which is always opaque on the canvas.
+function change(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i += 4)
+    sum +=
+      Math.abs(a[i] - b[i]) +
+      Math.abs(a[i + 1] - b[i + 1]) +
+      Math.abs(a[i + 2] - b[i + 2]);
+  return (sum * 4) / (3 * a.length);
+}
+function boundaries(changes, total, policy = rhythmPolicy) {
+  const cuts = [0, total];
+  for (const c of [...changes].sort((a, b) => b.score - a.score)) {
+    if (c.score < policy.threshold) break;
+    if (cuts.every((t) => Math.abs(t - c.time) >= policy.min)) {
+      if (cuts.length > policy.maxShots)
+        throw Error("超过 8 镜，请选取更短的参考片");
+      cuts.push(c.time);
+    }
+  }
+  return cuts.sort((a, b) => a - b);
+}
+function referencePlan(shots, ends) {
+  if (!ends.trim()) return shots;
+  const times = ends.trim().split(/\s+/);
+  if (times.length !== shots.length)
+    throw Error(
+      "需要 " + times.length + " 行文案，当前 " + shots.length + " 行",
+    );
+  let last = 0;
+  return shots.map(({ text }, i) => {
+    const start = last;
+    const end = Number(times[i]);
+    if (
+      !/^\d+$/.test(times[i]) ||
+      end - start < rhythmPolicy.min ||
+      end > rhythmPolicy.max
+    )
+      throw Error("结束时间须递增，每镜至少 800 毫秒，总长不超过 30 秒");
+    last = end;
+    return { text, start: start / 1000, end: end / 1000 };
+  });
 }

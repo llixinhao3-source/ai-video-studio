@@ -2,7 +2,8 @@ const $ = (id) => document.getElementById(id);
 
 const screenCanvas = $("screen"),
   ctx = screenCanvas.getContext("2d");
-let product = null;
+let product = null,
+  analyzing = false;
 function draw(shots, t) {
   const shot = frame(shots, t),
     p = (t - shot.start) / (shot.end - shot.start);
@@ -50,7 +51,17 @@ $("render").onclick = () => {
     cancelAnimationFrame(frameId);
     document.removeEventListener("visibilitychange", checkVisibility);
     stream?.getTracks().forEach((track) => track.stop());
-    for (const id of ["scene", "render", "pic", "copy", "cues"]) $(id).disabled = false;
+    for (const id of [
+      "scene",
+      "render",
+      "pic",
+      "copy",
+      "cues",
+      "reference",
+      "ends",
+      "clearRef",
+    ])
+      $(id).disabled = false;
   }
   function abort(message) {
     if (aborted) return;
@@ -92,7 +103,10 @@ $("render").onclick = () => {
     };
     rec.start();
     document.addEventListener("visibilitychange", checkVisibility);
-    $("scene").disabled =
+    $("reference").disabled =
+      $("ends").disabled =
+      $("clearRef").disabled =
+      $("scene").disabled =
       $("render").disabled =
       $("pic").disabled =
       $("cues").disabled =
@@ -123,7 +137,11 @@ $("render").onclick = () => {
 
 function currentPlan() {
   const shots = plan($("copy").value, presets[$("scene").value].seconds);
-  return align(shots, $("cues").value, minimumShotMs);
+  return align(
+    referencePlan(shots, $("ends").value),
+    $("cues").value,
+    minimumShotMs,
+  );
 }
 function refresh() {
   $("save").hidden = $("preview").hidden = true;
@@ -133,10 +151,10 @@ function refresh() {
   try {
     const shots = currentPlan();
     draw(shots, 0);
-    $("render").disabled = false;
-    $("timeline").textContent = shots.map(
-      (s, i) => `第 ${i + 1} 镜 ${s.start}–${s.end} 秒`,
-    ).join(" · ");
+    $("render").disabled = analyzing;
+    $("timeline").textContent = shots
+      .map((s, i) => `第 ${i + 1} 镜 ${s.start}–${s.end} 秒`)
+      .join(" · ");
     $("status").textContent =
       shots.length + " 镜 · " + shots.at(-1).end + " 秒";
   } catch (e) {
@@ -146,8 +164,51 @@ function refresh() {
 presets.forEach((item, i) => $("scene").add(new Option(item.title, i)));
 $("scene").onchange = () => {
   $("cues").value = "";
+  resetReference();
   $("copy").value = presets[$("scene").value].lines.join("\n");
   refresh();
 };
 $("cues").oninput = $("copy").oninput = refresh;
+function resetReference() {
+  $("ends").value = $("reference").value = $("analysis").textContent = "";
+}
+$("clearRef").onclick = () => {
+  resetReference();
+  refresh();
+};
+$("ends").oninput = () => {
+  $("analysis").textContent = "手动调整后请核对分镜。口播时码优先。";
+  refresh();
+};
+$("reference").onchange = async () => {
+  const file = $("reference").files[0];
+  if (!file) return;
+  analyzing = true;
+  const controls = [
+    "scene",
+    "copy",
+    "pic",
+    "cues",
+    "reference",
+    "clearRef",
+    "ends",
+    "render",
+  ];
+  for (const id of controls) $(id).disabled = true;
+  try {
+    const cuts = await analyzeReference(file, (p) => {
+      $("analysis").textContent = "本地分析 " + p + "%";
+    });
+    $("ends").value = cuts.join(" ");
+    $("analysis").textContent =
+      "建议 " + cuts.length + " 镜，请核对文案和时间。口播时码优先。";
+  } catch (error) {
+    $("analysis").textContent = error.message + "。保留上次节奏。";
+  } finally {
+    analyzing = false;
+    $("reference").value = "";
+    for (const id of controls) $(id).disabled = false;
+    refresh();
+  }
+};
 $("scene").onchange();
