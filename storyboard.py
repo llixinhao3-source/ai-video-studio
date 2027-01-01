@@ -112,7 +112,7 @@ def compose(end, probs, similarities, winners):
     )
 
 
-def analyze(path, model_dir):
+def analyze(path, model_dir, assets=()):
     import torch
     from transformers import CLIPModel, CLIPProcessor
 
@@ -124,6 +124,18 @@ def analyze(path, model_dir):
     processor = CLIPProcessor.from_pretrained(
         model_dir, local_files_only=True, use_fast=False
     )
+    from PIL import Image
+    import hashlib
+
+    if len(assets) > 16:
+        raise ValueError("up to 16 images")
+    catalog = []
+    for asset in assets:
+        with Image.open(asset) as im:
+            if im.format not in ("JPEG", "PNG") or im.width * im.height > 12000000:
+                raise ValueError("expected JPEG or PNG under 12 MP")
+            samples.append(im.convert("RGB"))
+        catalog.append(hashlib.sha256(asset.read_bytes()).hexdigest())
     batch = processor(
         text=[row[1] for row in RULES["labels"]],
         images=samples,
@@ -131,7 +143,9 @@ def analyze(path, model_dir):
         padding=True,
     )
     with torch.inference_mode():
-        logits = model(**batch).logits_per_image.reshape(len(ends), 3, -1)
+        output = model(**batch)
+        n = len(ends) * 3
+        logits = output.logits_per_image[:n].reshape(len(ends), 3, -1)
         sims = logits / model.logit_scale.exp()
     shots = [
         compose(
@@ -142,6 +156,12 @@ def analyze(path, model_dir):
         )
         for end, score, sim in zip(ends, logits, sims)
     ]
+    if assets:
+        scores = output.image_embeds[:n] @ output.image_embeds[n:].T
+        for shot, values in zip(
+            shots, scores.reshape(len(ends), 3, -1).mean(1).tolist()
+        ):
+            shot["matches"] = sorted(zip(values, catalog), reverse=True)
     return dict(version=3, shots=shots)
 
 

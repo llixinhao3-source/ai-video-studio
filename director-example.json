@@ -1,0 +1,37 @@
+{
+  "version": 4,
+  "shots": [
+    {
+      "end": 2000,
+      "label": "coffee",
+      "text": "镜头中的咖啡",
+      "margin": 1.0,
+      "similarity": 0.3093,
+      "votes": 3,
+      "speech": "这是一杯咖啡",
+      "status": "draft",
+      "asset": "cc02f8ca188b167c775a7101b5d767d1e71792cf762c33d6fa15a4599b5a8de7",
+      "match": 0.9565
+    },
+    {
+      "end": 4000,
+      "label": "cat",
+      "text": "这是一只小猫",
+      "margin": 1.0,
+      "similarity": 0.316,
+      "votes": 3,
+      "speech": "这是一只小猫",
+      "status": "transcript"
+    },
+    {
+      "end": 6000,
+      "label": "rocket",
+      "text": "镜头中的火箭",
+      "margin": 1.0,
+      "similarity": 0.2904,
+      "votes": 3,
+      "speech": "这是火箭",
+      "status": "draft"
+    }
+  ]
+}

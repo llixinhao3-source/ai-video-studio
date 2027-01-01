@@ -2,6 +2,31 @@
 
 # 短片工作台 · Video Studio
 
+## V4 · 画面和口播说的是同一件事吗？
+
+1. 打开 index.html，展开「参考视频与脚本」，导入[对齐样例](director-example.json)或[错位样例](director-conflict.json)。
+2. 核对口播、分镜与脚本，补齐空行。可选择分析时的原始图片，浏览器按内容摘要匹配各镜。确认后才替换文案和配图。
+3. 确认生成无声预览。没匹配的镜头使用通用配图或模板。口播仅用于核对，配音合成仍走独立流程。
+
+### 本地分析
+
+需要 Python 3.12、FFmpeg、ffprobe 和带普通话单人音轨的 0.8 至 30 秒 MP4。按 V3 下载 CLIP，然后准备另外两个模型。只使用获授权素材。JSON 含转写原文，分享前先检查。
+
+```sh
+pip install -r requirements-storyboard.txt
+hf download Qwen/Qwen2.5-0.5B-Instruct --revision 7ae557604adf67be50417f59c2c2f167def9a775 --include '*.json' merges.txt model.safetensors --local-dir /tmp/qwen
+hf download Systran/faster-whisper-small --revision 536b0662742c02347bc0e980a01041f333bce120 --local-dir /tmp/whisper
+python director.py reference.mp4 /tmp/clip /tmp/qwen --whisper /tmp/whisper --assets coffee.png clock_motion.png > draft.json
+```
+
+[业务配置](business/voice.json)与[编排逻辑](director.py)分开维护。Whisper 以词的时间中点归镜，CLIP 比较三帧和候选图片，使用平均余弦相似度和领先幅度过滤。最多 16 张 JPEG 或 PNG，每张不超过 12 MP，网页每张限 20 MB。同一主体词同时出现在图像分类和口播中才调用本地 Qwen。输出仅接受原句或限定前缀加主体，否则退回短口播或留空。词表匹配无法判断复杂否定或核实商品参数。
+
+### 六秒对照实验
+
+给 V3 三镜样片配上合成普通话，每两秒一句「这是一杯咖啡」「这是一只小猫」「这是火箭」。实际跑通 CLIP、Whisper small 和 Qwen2.5 0.5B。两镜采用受限模型文案，一镜沿用转写。早期自由生成把静止火箭写成升空，加入输出检查后已拦截此类措辞。将音轨顺序旋转为猫、火箭、咖啡，三镜均留空，第二镜多收了下一句的「这是」。
+
+[公开图片目录](https://github.com/scikit-image/scikit-image/tree/v0.22.0/skimage/data)中的 coffee.png（Rachel Michetti，CC0）和 clock_motion.png（Stefan van der Walt，公有领域）参与匹配。首镜命中同源咖啡图，分数 0.9565，其余两镜未匹配。仅验证同源素材与干扰项，跨角度、相似商品、多人语音和噪声仍待测试。CI 验证规则和浏览器操作，模型推理在本地运行。
+
 ## V3 · 参考片里拍了什么？先看分镜，再决定用哪句文案
 
 1. 打开 index.html，在「参考视频与脚本」里导入 [示例 JSON](storyboard-example.json)。体验示例无需安装模型。
