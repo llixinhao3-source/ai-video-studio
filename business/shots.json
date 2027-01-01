@@ -1,0 +1,12 @@
+{
+ "cut": 0.16, "margin": 0.12, "min_similarity": 0.20,
+ "labels": [
+   ["coffee","a photo of a cup of coffee","从一杯咖啡开始"],
+   ["cat","a photo of a pet cat","看看小猫的表情"],
+   ["rocket","a photo of a rocket on a launch pad","把目光投向火箭"],
+   ["product","a photo of a retail product in packaging","先看商品包装"],
+   ["detail","a close up photo of material texture","拉近看材质细节"],
+   ["use","a photo of hands using a product","看看实际使用过程"],
+   ["other","a blank or abstract image",""]
+ ]
+}

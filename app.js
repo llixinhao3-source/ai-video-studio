@@ -60,6 +60,9 @@ $("render").onclick = () => {
       "reference",
       "ends",
       "clearRef",
+      "draft",
+      "applyDraft",
+      "draftText",
     ])
       $(id).disabled = false;
   }
@@ -105,6 +108,9 @@ $("render").onclick = () => {
     document.addEventListener("visibilitychange", checkVisibility);
     $("reference").disabled =
       $("ends").disabled =
+      $("draft").disabled =
+      $("draftText").disabled =
+      $("applyDraft").disabled =
       $("clearRef").disabled =
       $("scene").disabled =
       $("render").disabled =
@@ -170,6 +176,7 @@ $("scene").onchange = () => {
 };
 $("cues").oninput = $("copy").oninput = refresh;
 function resetReference() {
+  clearDraft();
   $("ends").value = $("reference").value = $("analysis").textContent = "";
 }
 $("clearRef").onclick = () => {
@@ -191,6 +198,9 @@ $("reference").onchange = async () => {
     "cues",
     "reference",
     "clearRef",
+    "draft",
+    "applyDraft",
+    "draftText",
     "ends",
     "render",
   ];
@@ -199,6 +209,7 @@ $("reference").onchange = async () => {
     const cuts = await analyzeReference(file, (p) => {
       $("analysis").textContent = "本地分析 " + p + "%";
     });
+    clearDraft();
     $("ends").value = cuts.join(" ");
     $("analysis").textContent =
       "建议 " + cuts.length + " 镜，请核对文案和时间。口播时码优先。";
@@ -209,6 +220,72 @@ $("reference").onchange = async () => {
     $("reference").value = "";
     for (const id of controls) $(id).disabled = false;
     refresh();
+  }
+};
+
+let draftEnds = "",
+  draftVersion = 0;
+function clearDraft() {
+  draftVersion++;
+  $("draftBox").hidden = true;
+  draftEnds =
+    $("draftText").value =
+    $("draftStatus").textContent =
+    $("draft").value =
+      "";
+}
+$("draft").onchange = async () => {
+  const file = $("draft").files[0];
+  if (!file) return;
+  clearDraft();
+  const version = draftVersion;
+  try {
+    if (file.size > 32768) throw Error();
+    const data = JSON.parse(await file.text());
+    if (version !== draftVersion) return;
+    const shots = data.shots;
+    if (
+      data.version !== 3 ||
+      !Array.isArray(shots) ||
+      !shots.length ||
+      shots.length > 8 ||
+      shots.some(
+        (s) =>
+          !Number.isInteger(s.end) ||
+          typeof s.text !== "string" ||
+          /[\r\n]/.test(s.text) ||
+          Array.from(s.text).length > 14,
+      )
+    )
+      throw Error();
+    const ends = shots.map((s) => s.end).join(" ");
+    referencePlan(shots, ends);
+    draftEnds = ends;
+    $("draftText").value = shots.map((s) => s.text).join("\n");
+    $("draftBox").hidden = false;
+    $("draftStatus").textContent =
+      "各镜结束时间（秒） " +
+      shots.map((s) => s.end / 1000).join(" · ") +
+      "。请核对文案，原口播时码将保留。";
+  } catch {
+    if (version === draftVersion)
+      $("draftStatus").textContent =
+        "脚本格式或时码无效，请选择 V3 JSON。原稿已保留。";
+  }
+};
+$("applyDraft").onclick = () => {
+  if (!draftEnds || analyzing || $("copy").disabled) return;
+  try {
+    const text = $("draftText").value;
+    const shots = referencePlan(plan(text), draftEnds);
+    align(shots, $("cues").value, minimumShotMs);
+    $("copy").value = text.trim();
+    $("ends").value = draftEnds;
+    clearDraft();
+    $("analysis").textContent = "已应用脚本，请核对口播和最终时间。";
+    refresh();
+  } catch (e) {
+    $("draftStatus").textContent = e.message + "。原稿已保留。";
   }
 };
 $("scene").onchange();

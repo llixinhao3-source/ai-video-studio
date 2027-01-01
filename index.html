@@ -157,7 +157,7 @@
 探索新款</textarea></label
         >
         <details id="rhythm">
-          <summary>参考视频节奏（可选）</summary>
+          <summary>参考视频与脚本（可选）</summary>
           <small>选取有权使用的本地短片，最长 30 秒。只提取切镜时间，不复制画面和音频。</small>
           <input type="file" id="reference" accept="video/mp4,video/webm" aria-label="选择参考视频">
           <label>每镜结束时间（毫秒，空格分隔）
@@ -165,6 +165,16 @@
           </label>
           <small id="analysis" role="status"></small>
           <button type="button" id="clearRef">恢复模板节奏</button>
+          <label>或导入本地分析脚本（JSON）
+            <input type="file" id="draft" accept=".json,application/json">
+          </label>
+          <small id="draftStatus" role="status"></small>
+          <div id="draftBox" hidden>
+            <label>脚本预览 · 每镜一行，空行请补写
+              <textarea id="draftText" rows="4"></textarea>
+            </label>
+            <button type="button" id="applyDraft">替换文案和节奏</button>
+          </div>
         </details>
         <details>
           <summary>按口播调整切镜（可选）</summary>

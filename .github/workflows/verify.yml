@@ -22,6 +22,6 @@ jobs:
           node-version: 22
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - run: node --test test.cjs interruption.test.cjs
-      - run: python -m unittest test_narration
+      - run: python -m unittest test_narration test_storyboard
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
       - run: node verify_reference.cjs
