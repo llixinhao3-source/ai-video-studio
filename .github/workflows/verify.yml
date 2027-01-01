@@ -20,8 +20,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-noto-cjk
       - run: node --test test.cjs interruption.test.cjs
-      - run: python -m unittest test_narration test_storyboard test_director
+      - run: python -m pip install Pillow
+      - run: python -m unittest test_preview test_narration test_storyboard test_director
       - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
       - run: node verify_reference.cjs
