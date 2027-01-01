@@ -1,0 +1,19 @@
+{
+  "source_ms": [
+    1500,
+    4000,
+    6000
+  ],
+  "detected_ms": [
+    1500,
+    4000,
+    6000
+  ],
+  "export_frames": 180,
+  "export_starts_seconds": [
+    0,
+    1.512,
+    4.012
+  ],
+  "last_frame_seconds": 5.978
+}

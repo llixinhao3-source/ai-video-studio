@@ -14,3 +14,12 @@ const presets = [
 
 // Minimum readable scene length for the optional narration layout.
 const minimumShotMs = 800;
+
+// Local reference-video analysis. All time values in milliseconds.
+const rhythmPolicy = {
+  step: 100,
+  max: 30000,
+  min: minimumShotMs,
+  threshold: 24,
+  maxShots: 8,
+};
