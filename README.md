@@ -2,6 +2,12 @@
 
 # 短片工作台 · Video Studio
 
+## V5 · 企业短片项目联调
+
+[短片适配器](project_preview.py) 从标准输入读取 candidate 本地图、asset 文件摘要、lines 三行已确认文案与 output 新 MP4 路径。校验输入后用 Pillow 和 FFmpeg 制作三张各五秒的静态画面，检查单视频轨时长并返回文件摘要。需安装 Pillow、FFmpeg 和中文字体，必要时指定 PREVIEW_FONT。仅供可信服务调用。
+
+在[企业 Agent](https://github.com/llixinhao3-source/enterprise-ai-agent) 中按联调指南运行完整流程。接口为本地 JSON 进程协议，没有开放网络端口。
+
 ## V4 · 画面和口播说的是同一件事吗？
 
 1. 打开 index.html，展开「参考视频与脚本」，导入[对齐样例](director-example.json)或[错位样例](director-conflict.json)。
