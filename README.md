@@ -2,6 +2,20 @@
 
 # 短片工作台 · Video Studio
 
+## V17 · 只修第二个镜头，另外两个有没有变？
+
+在 15 秒培训短片中插入 4 帧黑画面，三个镜头的中间帧仍然正常。[逐帧检查](shot_review.py)定位到第二个镜头第 133–136 帧（从零计数，约 5.54 秒）。用已核准母片的第二段替换后，另外 240 帧解码像素的 SHA-256 全部与返工前一致。[返工前](shot-before.json) · [返工后](shot-after.json)
+
+```bash
+python -m unittest test_preview
+python shot_review.py defect.mp4 --approved master.mp4
+python shot_review.py defect.mp4 --approved master.mp4 --replace 2 --output review.mp4
+```
+
+适用范围为本工作台固定三段、24 fps、15 秒、单视频轨的 YUV420p 文件。逐帧缩小到 90 × 160 检测低对比画面及突变，提供已核准母片时另对比全分辨率解码帧。检查带淡入淡出的成片可用 --fade 跳过边界亮度检查。[阈值配置](business/shot_review.json)
+
+替换只用于无转场版本，需业务人员确认母片授权和镜头顺序。整个容器重新编码为无损 H.264 审片文件，建议用 FFmpeg 或 VLC 检查。其他镜头仍有差异时会保留失败状态。工具不识别台词或商品语义，也不会自动发布。
+
 ## V5 · 企业短片项目联调
 
 [短片适配器](project_preview.py) 从标准输入读取 candidate 本地图、asset 文件摘要、lines 三行已确认文案与 output 新 MP4 路径。校验输入后用 Pillow 和 FFmpeg 制作三张各五秒的静态画面，检查单视频轨时长并返回文件摘要。需安装 Pillow、FFmpeg 和中文字体，必要时指定 PREVIEW_FONT。仅供可信服务调用。

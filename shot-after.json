@@ -1,0 +1,37 @@
+{
+  "sha256": "5b099e6f0bf7885b06d2ef0d0bfc97f634fa10a7fd29db2e02398c8592e78bee",
+  "frames": 360,
+  "compared": true,
+  "shots": [
+    {
+      "shot": 1,
+      "start": 0.0,
+      "blank": [],
+      "cuts": [],
+      "mismatch": 0,
+      "mean_luma": 195.94,
+      "ok": true
+    },
+    {
+      "shot": 2,
+      "start": 5.0,
+      "blank": [],
+      "cuts": [],
+      "mismatch": 0,
+      "mean_luma": 67.87,
+      "ok": true
+    },
+    {
+      "shot": 3,
+      "start": 10.0,
+      "blank": [],
+      "cuts": [],
+      "mismatch": 0,
+      "mean_luma": 181.39,
+      "ok": true
+    }
+  ],
+  "ok": true,
+  "replaced": 2,
+  "unchanged_frames": 240
+}
