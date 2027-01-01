@@ -40,6 +40,27 @@ async function check() {
     page.on("pageerror", (e) => errors.push(e.message));
     await page.goto(pathToFileURL(path.resolve("index.html")).href);
     await page.click("#rhythm summary");
+    const old = await page.inputValue("#copy");
+    await page.setInputFiles("#draft", "storyboard-example.json");
+    await page.waitForSelector("#draftText");
+    assert.equal(await page.inputValue("#copy"), old);
+    const draft = await page.inputValue("#draftText");
+    await page.fill("#draftText", "甲\n\n丙");
+    await page.click("#applyDraft");
+    assert.equal(await page.inputValue("#copy"), old);
+    await page.fill("#draftText", draft);
+    await page.click("#applyDraft");
+    assert.equal(await page.inputValue("#copy"), draft);
+    assert.equal(await page.inputValue("#ends"), "2000 4000 6000");
+    await page.setInputFiles("#draft", {
+      name: "invalid.json",
+      mimeType: "application/json",
+      buffer: Buffer.from("{}"),
+    });
+    await page.waitForFunction(() =>
+      document.querySelector("#draftStatus").textContent.includes("无效"),
+    );
+    assert.equal(await page.inputValue("#copy"), draft);
     await page.setInputFiles("#reference", input);
     await page.waitForFunction(
       () => document.querySelector("#analysis").textContent.includes("建议"),
@@ -47,7 +68,7 @@ async function check() {
       { timeout: 20000 },
     );
     const times = (await page.inputValue("#ends")).split(" ").map(Number);
-    assert.equal(times.length, 3);
+    assert.equal(times.length, 3, "Detected endpoints: " + times.join(", "));
     for (const [i, n] of [1500, 4000, 6000].entries())
       assert.ok(Math.abs(times[i] - n) <= 100);
     await page.fill("#copy", "甲\n乙");

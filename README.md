@@ -2,10 +2,32 @@
 
 # 短片工作台 · Video Studio
 
+## V3 · 参考片里拍了什么？先看分镜，再决定用哪句文案
+
+1. 打开 index.html，在「参考视频与脚本」里导入 [示例 JSON](storyboard-example.json)。体验示例无需安装模型。
+2. 核对各镜结束时间，编辑中文草稿，补全空行后点「替换文案和节奏」。已有口播时码不兼容时保留原稿。
+3. 使用自己的配图，确认生成并预览。成片使用工作台模板，不带入参考片画面和声音。
+
+### 用自己的授权视频生成草稿
+
+本地命令需要 Python 3.12、FFmpeg 和 ffprobe。使用有视频流时长的本地 MP4，时长 0.8 至 30 秒。浏览器单独使用时仍可直接分析节奏，语义识别需要先运行 Python。
+
+```sh
+pip install -r requirements-storyboard.txt
+hf download laion/CLIP-ViT-B-32-laion2B-s34B-b79K --revision 1a25a446712ba5ee05982a381eed697ef9b435cf --include '*.json' merges.txt model.safetensors --local-dir /tmp/clip
+python storyboard.py reference.mp4 /tmp/clip > draft.json
+```
+
+[分析程序](storyboard.py)每 100 毫秒比较画面变化，每镜在 25%、50%、75% 采样。CLIP 将图像与[业务配置](business/shots.json)中的英文描述匹配。至少两帧支持同一类别，且平均余弦相似度与前两类得分差都过线，才使用对应的中文模板。其他情况留空待复核。分差不代表准确率。当前只处理有限类别的静态画面语义，无法推断连续动作、语音内容和商品功效。
+
+### 验证范围
+
+从 [scikit-image v0.22.0 示例目录](https://github.com/scikit-image/scikit-image/tree/v0.22.0/skimage/data) 取 coffee.png、chelsea.png、rocket.jpg，按顺序各显示 2 秒，合成 480×320、25 fps 无声硬切 MP4。模型依次返回咖啡、猫、火箭，结束时间为 2、4、6 秒。[两秒纯灰对照](storyboard-control.json)返回复核，文案为空。类别预先配置，四个镜头只验证流程。CI 检查结果文件、边界、离线 Chrome 导入与导出，不下载模型。
+
 ## V2 · 用参考片的节奏，制作自己的短片
 
 1. 打开 index.html，选择模板与自己的配图。
-2. 展开「参考视频节奏」，选择获授权的本地 MP4 或 WebM。按建议镜头数填写文案，核对每镜结束时间，可手动修正。
+2. 展开「参考视频与脚本」，选择获授权的本地 MP4 或 WebM。按建议镜头数填写文案，核对每镜结束时间，可手动修正。
 3. 确认并生成，预览后保存。若填写口播区间，最终切点优先保护口播。
 
 参考片只在浏览器内解码，渲染器只接收时间点。不会把参考画面、字幕或声音合入成片。适合 0.8 至 30 秒的可定位短片，最多 8 镜，每镜至少 800 毫秒。切换模板或点击「恢复模板节奏」可清除参考节奏。

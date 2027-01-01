@@ -1,0 +1,29 @@
+{
+  "version": 3,
+  "shots": [
+    {
+      "end": 2000,
+      "label": "coffee",
+      "text": "从一杯咖啡开始",
+      "margin": 1.0,
+      "similarity": 0.3093,
+      "votes": 3
+    },
+    {
+      "end": 4000,
+      "label": "cat",
+      "text": "看看小猫的表情",
+      "margin": 1.0,
+      "similarity": 0.316,
+      "votes": 3
+    },
+    {
+      "end": 6000,
+      "label": "rocket",
+      "text": "把目光投向火箭",
+      "margin": 1.0,
+      "similarity": 0.2904,
+      "votes": 3
+    }
+  ]
+}
