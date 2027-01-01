@@ -2,6 +2,20 @@
 
 # 短片工作台 · Video Studio
 
+## V18 · 画面里有咖啡，能证明它无糖吗？
+
+[实测记录](caption-results.json)来自本机 LAION CLIP 和两条真实编码的演示短片。咖啡、挂钟各有三段，分别测试主体相符、主体写错和缺少画面依据。6 段中有 2 段主体相符、2 段错配、2 段转人工。即便识别出咖啡，「无糖咖啡」仍然需要资料支持。
+
+[检查器](caption_review.py)读取 720 × 1280、24 fps 的 15 秒无声工作台成片。每镜取 3 帧，裁掉字幕、页码和进度条，再对照[配置](business/caption_review.json)中的英文图像描述。中文文案映射到有限主体词表，要求三帧投票一致且余弦得分和领先幅度达标。subject_match 只表示主体一致。无法核对任意修饰语、动作、品牌、价格或口播。文案由调用方提供，程序不做字幕 OCR。
+
+按 V3 准备本地 CLIP。assets 内使用企业平台配套的 coffee.png 与 clock.png。图片来自 scikit-image 的 CC0 咖啡照片和自制挂钟。演示采用重复静态图，不能据此推断真实广告的准确率。
+
+```bash
+python verify_caption.py /tmp/clip ../assets
+python caption_review.py /tmp/clip preview.mp4 午后咖啡 圆形挂钟 无糖咖啡
+python -m unittest test_storyboard
+```
+
 ## V17 · 只修第二个镜头，另外两个有没有变？
 
 在 15 秒培训短片中插入 4 帧黑画面，三个镜头的中间帧仍然正常。[逐帧检查](shot_review.py)定位到第二个镜头第 133–136 帧（从零计数，约 5.54 秒）。用已核准母片的第二段替换后，另外 240 帧解码像素的 SHA-256 全部与返工前一致。[返工前](shot-before.json) · [返工后](shot-after.json)

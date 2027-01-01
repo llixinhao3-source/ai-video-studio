@@ -1,0 +1,12 @@
+{
+  "topics": {
+    "coffee":{"aliases":["咖啡","美式","拿铁"],"prompt":"a photo of a cup of coffee"},
+    "clock":{"aliases":["挂钟","时钟","钟表"],"prompt":"a photo of a round analog wall clock"},
+    "cat":{"aliases":["小猫","猫咪"],"prompt":"a photo of a cat"},
+    "rocket":{"aliases":["火箭"],"prompt":"a photo of a rocket"},
+    "other":{"aliases":[],"prompt":"an empty background or an abstract pattern"}
+  },
+  "qualifiers":["不是","没有","并非","禁止","不含","价格","售价","折扣","元","小时","功效","保证","第一","最","无糖","加糖","有机","升空","清洗","核对","分钟","保修"],
+  "min_similarity":0.20,
+  "min_gap":0.02
+}
