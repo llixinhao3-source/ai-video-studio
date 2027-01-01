@@ -1,0 +1,88 @@
+[
+  {
+    "asset": "coffee",
+    "lines": [
+      "午后咖啡",
+      "圆形挂钟",
+      "无糖咖啡"
+    ],
+    "sha256": "a6470a34d34e8b46ea054a04818110c64f92e54938cb0bbc96ba2f862483edd2",
+    "shots": [
+      {
+        "shot": 1,
+        "status": "subject_match",
+        "subject": "coffee",
+        "claims": [
+          "coffee"
+        ],
+        "votes": 3,
+        "similarity": 0.3061,
+        "gap": 0.1561
+      },
+      {
+        "shot": 2,
+        "status": "mismatch",
+        "subject": "coffee",
+        "claims": [
+          "clock"
+        ],
+        "votes": 3,
+        "similarity": 0.3037,
+        "gap": 0.148
+      },
+      {
+        "shot": 3,
+        "status": "review_copy",
+        "subject": "coffee",
+        "claims": [
+          "coffee"
+        ],
+        "votes": 3,
+        "similarity": 0.3073,
+        "gap": 0.151
+      }
+    ]
+  },
+  {
+    "asset": "clock",
+    "lines": [
+      "圆形挂钟",
+      "午后咖啡",
+      "留一刻给自己"
+    ],
+    "sha256": "e3f6f8723dd5cdc53d321074ffb29fc28c2147cd72c99ab4f2618dbc3e7c6944",
+    "shots": [
+      {
+        "shot": 1,
+        "status": "subject_match",
+        "subject": "clock",
+        "claims": [
+          "clock"
+        ],
+        "votes": 3,
+        "similarity": 0.2832,
+        "gap": 0.1586
+      },
+      {
+        "shot": 2,
+        "status": "mismatch",
+        "subject": "clock",
+        "claims": [
+          "coffee"
+        ],
+        "votes": 3,
+        "similarity": 0.2986,
+        "gap": 0.1526
+      },
+      {
+        "shot": 3,
+        "status": "review_copy",
+        "subject": "clock",
+        "claims": [],
+        "votes": 3,
+        "similarity": 0.2686,
+        "gap": 0.1526
+      }
+    ]
+  }
+]
