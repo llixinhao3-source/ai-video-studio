@@ -68,7 +68,7 @@ async function check() {
       { timeout: 20000 },
     );
     const times = (await page.inputValue("#ends")).split(" ").map(Number);
-    assert.equal(times.length, 3);
+    assert.equal(times.length, 3, "Detected endpoints: " + times.join(", "));
     for (const [i, n] of [1500, 4000, 6000].entries())
       assert.ok(Math.abs(times[i] - n) <= 100);
     await page.fill("#copy", "甲\n乙");

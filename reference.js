@@ -49,6 +49,16 @@ async function analyzeReference(file, progress) {
         const decoded = waitForFrame(video, "seeked");
         video.currentTime = time / 1000;
         await decoded;
+        // On some decoders seeked precedes presentation of the new frame.
+        // Allow a paint before sampling, but avoid hanging in a hidden tab.
+        if (document.hidden) throw Error("请保持前台并重新分析");
+        await new Promise((resolve) => {
+          const timer = setTimeout(resolve, 100);
+          requestAnimationFrame(() => {
+            clearTimeout(timer);
+            resolve();
+          });
+        });
       }
       ctx.drawImage(video, 0, 0, 32, 18);
       const pixels = ctx.getImageData(0, 0, 32, 18).data;
